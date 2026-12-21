@@ -213,7 +213,7 @@ fieldset.sc{border:0;padding:0;margin:12px 0 0}fieldset.sc legend{font-weight:70
 .mopt.on{border-color:var(--mint);background:var(--mintSoft)}.mopt:disabled{opacity:1}
 .mlab{flex-basis:100%;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:-2px}
 .or{font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
-.mx{border:0;background:none;color:var(--mute);font-size:20px;line-height:1;padding:2px 6px;min-width:32px;min-height:32px}
+.mx{border:1px solid var(--red);background:none;color:var(--red);font:inherit;font-size:12px;font-weight:700;line-height:1;padding:6px 10px;border-radius:8px;min-height:32px;flex:none;cursor:pointer}.mx:active{background:var(--red);color:#fff}
 .mcard{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:0;color:inherit;font:inherit}
 .artimg{width:100%;height:auto;display:block;border-radius:12px;aspect-ratio:1;object-fit:cover}
 .tipbig .artimg{max-width:420px;margin:0 auto}
@@ -251,7 +251,7 @@ fieldset.sc{border:0;padding:0;margin:12px 0 0}fieldset.sc legend{font-weight:70
 
 .instLogo{width:84px;height:84px;background:none}
 /* Fuel UX: larger hit areas, independent search viewport, persistent feedback. */
-.btn.sm,.mx,.sheet .x,.linkb{min-height:44px;min-width:44px}.sheet .x{width:44px;height:44px}.estimate{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:2px 6px;margin-inline:5px;color:var(--mute)}
+.btn.sm,.sheet .x,.linkb{min-height:44px;min-width:44px}.sheet .x{width:44px;height:44px}.estimate{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:2px 6px;margin-inline:5px;color:var(--mute)}
 #uxSync{font-size:14px;padding:7px 12px;border-bottom:1px solid var(--line);background:var(--bg);color:var(--mute)}#uxSync[data-state="storage"]{color:var(--red)}
 #uxUndo{position:fixed;bottom:100px;inset-inline:12px;z-index:30;max-width:460px;margin:auto;background:var(--card);border:2px solid var(--mint);border-radius:14px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:12px}#uxUndo[hidden],[hidden]{display:none!important}
 .ux-sections{display:flex;gap:6px;overflow:auto;position:sticky;top:0;background:var(--bg);z-index:3;padding:8px 0}.ux-sections button{flex-shrink:0}.ux-sections [aria-pressed="true"]{border-color:var(--mint);background:var(--mintSoft)}
@@ -985,9 +985,9 @@ function menuEditor(u,idx,init){menuEdit({get ms(){return (S.guide[u.id]||={}).m
 function menuEdit(X,idx){const t=X.t,ms=X.ms;
  const M=idx>=0?JSON.parse(JSON.stringify(ms[idx])):X.init?JSON.parse(JSON.stringify(X.init)):{id:'mn'+Date.now(),name:'תפריט '+(ms.length+1),note:'',meals:{b:[],l:[],d:[],s:[]}};M.mn||={};
  let pk=null,q='',sel=null,amt=100;/* pk = {m, line(-1 = שורה חדשה), opt(אינדקס של אפשרות מורכבת להוספת מזון), combo(שורה חדשה מורכבת)} */
- const optH=(m,li,oi,o)=>{if(isC(o)){const e=mOpt(o);return `<div class="mcombo">${oi?'<i class="or">או</i> ':''}<div class="row" style="gap:6px"><input class="in sm" data-cn="${m},${li},${oi}" value="${esc(o.n||'')}" placeholder="שם האפשרות" maxlength="40" aria-label="שם האפשרות"><span class="small mute"><span class="num">${n0(e.kcal)}</span> קק״ל</span><button type="button" class="mx" data-rmo="${m},${li},${oi}" aria-label="הסרת האפשרות">×</button></div>
-   <div class="mline" style="padding:0">${o.it.map((i,ii)=>`<span class="mopt">${itTxt(i)}<button type="button" class="mx" data-rmi="${m},${li},${oi},${ii}" aria-label="הסרה">×</button></span>`).join('')}<button type="button" class="linkb small" data-ain="${m},${li},${oi}">+ מזון</button></div></div>`}
-  const f=foodById(o[0]),e=mOpt(o);return `<span class="mopt">${oi?'<i class="or">או</i>':''}<span>${esc(dName(o[0]))} · ${amtTxt(o[1],f.unit)} · <span class="num">${n0(e.kcal)}</span></span><button type="button" class="mx" data-rmo="${m},${li},${oi}" aria-label="הסרה">×</button></span>`};
+ const optH=(m,li,oi,o)=>{if(isC(o)){const e=mOpt(o);return `<div class="mcombo">${oi?'<i class="or">או</i> ':''}<div class="row" style="gap:6px"><input class="in sm" data-cn="${m},${li},${oi}" value="${esc(o.n||'')}" placeholder="שם האפשרות" maxlength="40" aria-label="שם האפשרות"><span class="small mute"><span class="num">${n0(e.kcal)}</span> קק״ל</span><button type="button" class="mx" data-rmo="${m},${li},${oi}" aria-label="הסרת האפשרות">הסר</button></div>
+   <div class="mline" style="padding:0">${o.it.map((i,ii)=>`<span class="mopt">${itTxt(i)}<button type="button" class="mx" data-rmi="${m},${li},${oi},${ii}" aria-label="הסרה">הסר</button></span>`).join('')}<button type="button" class="linkb small" data-ain="${m},${li},${oi}">+ מזון</button></div></div>`}
+  const f=foodById(o[0]),e=mOpt(o);return `<span class="mopt">${oi?'<i class="or">או</i>':''}<span>${esc(dName(o[0]))} · ${amtTxt(o[1],f.unit)} · <span class="num">${n0(e.kcal)}</span></span><button type="button" class="mx" data-rmo="${m},${li},${oi}" aria-label="הסרה">הסר</button></span>`};
  const draw=sh=>{
   if(pk){const res=q.length>1&&FDB?searchDb(q).slice(0,15):[];const cat=q.length>1?CATS().filter(c=>c.fid&&!c.hide&&normH(c.n).includes(normH(q))).slice(0,4):[];
    sh.innerHTML=`${head(pk.opt!=null?'הוספת מזון לאפשרות':pk.line<0?(pk.combo?'אפשרות חדשה':'הוספת פריט'):'הוספת חלופה')}<input class="in" id="mq" placeholder="חיפוש מזון" value="${esc(q)}" autocomplete="off">
@@ -1083,7 +1083,7 @@ const SH_ORDER=()=>[...CATG,...GRP_ORDER];
 function shopView(){const draw=sh=>{const L=SHOP()||{items:[]};const O=SH_ORDER();const gs=[...new Set(L.items.map(x=>x.group||'אחר'))].sort((a,b)=>(O.indexOf(a)+999)%999-(O.indexOf(b)+999)%999);
   sh.innerHTML=`${head('רשימת הקניות שלי')}${L.from?`<p class="small mute" style="margin-top:0">לפי "${esc(L.from)}". אפשר למחוק, לסמן ולהוסיף.</p>`:''}
   <button type="button" class="btn ghost full" id="shCat">+ מהמוצרים המומלצים (עם תמונות)</button>
-  ${gs.map(g=>`<h3 style="margin:14px 0 4px">${esc(g)}</h3>${L.items.map((x,i)=>{if((x.group||'אחר')!==g)return '';const c=x.cat?catById(x.cat):catByFid(x.fid);return `<div class="shrow ${x.done?'done':''}"><label class="sp row" style="gap:10px"><input type="checkbox" data-sd="${i}" ${x.done?'checked':''}>${c?catPic(c,'sthumb'):''}<span>${esc(short(x.name))}${x.amt?` <span class="small mute">${amtTxt(x.amt,x.unit)}</span>`:''}</span></label><button type="button" class="mx" data-sx="${i}" aria-label="מחיקה">×</button></div>`}).join('')}`).join('')||'<p class="mute">הרשימה ריקה.</p>'}
+  ${gs.map(g=>`<h3 style="margin:14px 0 4px">${esc(g)}</h3>${L.items.map((x,i)=>{if((x.group||'אחר')!==g)return '';const c=x.cat?catById(x.cat):catByFid(x.fid);return `<div class="shrow ${x.done?'done':''}"><label class="sp row" style="gap:10px"><input type="checkbox" data-sd="${i}" ${x.done?'checked':''}>${c?catPic(c,'sthumb'):''}<span>${esc(short(x.name))}${x.amt?` <span class="small mute">${amtTxt(x.amt,x.unit)}</span>`:''}</span></label><button type="button" class="mx" data-sx="${i}" aria-label="מחיקה">הסר</button></div>`}).join('')}`).join('')||'<p class="mute">הרשימה ריקה.</p>'}
   <div class="row" style="gap:8px;margin-top:14px"><input class="in" id="shT2" placeholder="להוסיף פריט (למשל: לימון)" maxlength="40"><button type="button" class="btn sm" id="shA">הוספה</button></div>
   <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn mint sp" id="shCp">העתקה / שיתוף</button><button type="button" class="btn ghost" id="shClr">מחיקת מה שסומן</button></div>
   <button type="button" class="linkb small" id="shDel" style="margin-top:12px;color:var(--red)">מחיקת כל הרשימה</button>
@@ -1394,7 +1394,7 @@ function glCard(){const g=GL();if(!g.items.length)return '';
 function vGlCoach(box){const g=JSON.parse(JSON.stringify(GL()));
  const draw=()=>{box.innerHTML=`<p class="mute small" style="margin-top:0">כרטיס "דגשים מהמאמן" במסך היום של כל המתאמנים.</p>
   <label class="f" for="glW">יעד מים יומי (ליטר)</label><input class="in num" id="glW" inputmode="decimal" value="${g.water||2.5}" style="max-width:120px">
-  ${g.items.map(([t,x],i)=>`<div class="card" style="margin:10px 0"><div class="row"><input class="in sp" data-gt="${i}" value="${esc(t)}" maxlength="40" aria-label="כותרת"><button type="button" class="mx" data-gx="${i}" aria-label="מחיקה">×</button></div><textarea class="in" data-gd="${i}" rows="3" maxlength="400" style="margin-top:6px" aria-label="טקסט">${esc(x)}</textarea></div>`).join('')}
+  ${g.items.map(([t,x],i)=>`<div class="card" style="margin:10px 0"><div class="row"><input class="in sp" data-gt="${i}" value="${esc(t)}" maxlength="40" aria-label="כותרת"><button type="button" class="mx" data-gx="${i}" aria-label="מחיקה">הסר</button></div><textarea class="in" data-gd="${i}" rows="3" maxlength="400" style="margin-top:6px" aria-label="טקסט">${esc(x)}</textarea></div>`).join('')}
   <button type="button" class="linkb small" id="glAdd">+ דגש</button>
   <button type="button" class="btn mint full" id="glSave" style="margin-top:12px">שמירה לכל המתאמנים</button>
   <button type="button" class="linkb small" id="glRe" style="margin-top:10px">שחזור הדגשים מהקובץ</button>`;
