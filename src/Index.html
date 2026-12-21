@@ -211,6 +211,7 @@ fieldset.sc{border:0;padding:0;margin:12px 0 0}fieldset.sc legend{font-weight:70
 .mline{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0;padding-inline-start:50px}
 .mopt{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:none;color:inherit;border-radius:12px;padding:6px 10px;font:inherit;font-size:14px;text-align:start}
 .mopt.on{border-color:var(--mint);background:var(--mintSoft)}.mopt:disabled{opacity:1}
+.mlab{flex-basis:100%;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:-2px}
 .or{font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
 .mx{border:0;background:none;color:var(--mute);font-size:20px;line-height:1;padding:2px 6px;min-width:32px;min-height:32px}
 .mcard{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:0;color:inherit;font:inherit}
@@ -960,6 +961,9 @@ function menuSum(M,pick){const es=[];MEALS.forEach(([m])=>(M.meals[m]||[]).forEa
 const amtTxt=(a,u)=>`<span class="num">${a>=1000?(a/1000).toFixed(a%1000?1:0):n0(a)}</span> ${a>=1000?(u==='ml'?'ליטר':'ק״ג'):UN(u)}`;
 const fName=f=>f.he||f.name;
 const itTxt=i=>{const f=foodById(i[0]);return `${esc(short(fName(f)))} ${amtTxt(i[1],f.unit)}`};
+const mLab=(M,m,li)=>{const l=M.lab&&M.lab[m]&&M.lab[m][li];return l?`<span class="mlab">${esc(l)}</span>`:''};
+const labCut=(M,m,li)=>{if(M.lab&&M.lab[m])M.lab[m].splice(li,1)};
+const dName=id=>{const c=catByFid(id);return c?c.n:short(fName(foodById(id)))};
 const mLabel=(M,m,l)=>m==='s'&&M.flex?`קלוריות גמישות · עד <span class="num">${n0(M.flex)}</span>`:l;
 function menuTot(M,t,pick){const s=menuSum(M,pick),fx=M.flex||0;const st=t&&t.kcal?kSt(s.kcal+fx,t):'ok';
  return `<div class="mtot"><b class="num" style="color:${KC[st]}">${n0(s.kcal+fx)}</b> קק״ל${fx?` <span class="small mute">(ארוחות <span class="num">${n0(s.kcal)}</span> + גמישות <span class="num">${n0(fx)}</span>)</span>`:''}${t&&t.kcal?` <span class="mute">מתוך <span class="num">${n0(t.kcal)}</span></span>`:''}<span class="small mute"> · חלבון <span class="num">${Math.round(s.p||0)}</span> · פחמימות <span class="num">${Math.round(s.c||0)}</span> · שומן <span class="num">${Math.round(s.f||0)}</span> ג׳</span></div>`}
@@ -967,11 +971,13 @@ function menuTot(M,t,pick){const s=menuSum(M,pick),fx=M.flex||0;const st=t&&t.kc
 function menusCoachHtml(u){const ms=(S.guide[u.id]||{}).menus||[],t=tgt(u.id);
  return `<div class="card"><div class="row">${i3('meals','h3i')}<h3 style="margin:0">תפריטים לדוגמה</h3><span class="sp"></span><button type="button" class="linkb small" id="mnNew">+ תפריט חדש</button></div>
  <p class="small mute" style="margin:4px 0 8px">דוגמאות שהמתאמן רואה בלשונית "ארוחות". האפשרות הראשונה בכל שורה נספרת; חלופות מוצגות כ"או".</p>
- ${t&&t.kcal?`<button type="button" class="btn mint full" id="mnGen" style="margin:0 0 10px">צור תפריט לדוגמה · <span class="num">${n0(t.kcal)}</span> קק״ל</button>`:'<p class="small mute">כדי ליצור תפריט אוטומטי, קבע קודם תקציב יומי למתאמן.</p>'}
+ <button type="button" class="btn mint full" id="mnGen" style="margin:0 0 10px">הכן תפריט יומי${t&&t.kcal?` · <span class="num">${n0(t.kcal)}</span> קק״ל`:''}</button>
  ${ms.map((M,i)=>`<div class="mrow"><span class="sp"><b>${esc(M.name)}</b><br>${menuTot(M,t)}</span><button type="button" class="linkb small" data-mne="${i}">עריכה</button><button type="button" class="linkb small" data-mnc="${i}">שכפול</button><button type="button" class="linkb small" data-mnd="${i}" style="color:var(--red)">מחיקה</button></div>`).join('')||'<p class="small mute">אין עדיין תפריטים.</p>'}</div>`}
 function bindMenusCoach(u){const g=()=>(S.guide[u.id]||={}),ms=()=>(g().menus||=[]);
  $('mnNew').onclick=()=>menuEditor(u,-1);
- const gb=$('mnGen');if(gb)gb.onclick=()=>{const go=()=>{const M=genMenu(u);if(M)menuEditor(u,-1,M)};if(FDB)return go();loadDb();gb.disabled=true;gb.textContent='טוען את מאגר המזון…';let n=0;const iv=setInterval(()=>{if(FDB||++n>60){clearInterval(iv);gb.disabled=false;if(FDB)go();else toast('המאגר לא נטען. נסה שוב')}},250)};
+ const gb=$('mnGen');if(gb)gb.onclick=()=>{const t=tgt(u.id);
+  const old=()=>{const go=()=>{const M=genMenu(u);if(M)menuEditor(u,-1,M)};if(FDB)return go();loadDb();toast('טוען את מאגר המזון…');let n=0;const iv=setInterval(()=>{if(FDB||++n>60){clearInterval(iv);if(FDB)go();else toast('המאגר לא נטען. נסה שוב')}},250)};
+  dailyDlg({kcal:t&&t.kcal,pc:pctOf(t),title:u.name+(t&&t.kcal?'. היעד והאחוזים מולאו מהיעד ששמרת. ':'. אין יעד שמור, אפשר להקליד יעד לתפריט. '),go:M=>menuEditor(u,-1,M),alt:t&&t.kcal?{label:'או: התאמת "תכנית תזונה 2200" (ארוחות שלמות)',fn:old}:null})};
  document.querySelectorAll('[data-mne]').forEach(b=>b.onclick=()=>menuEditor(u,+b.dataset.mne));
  document.querySelectorAll('[data-mnc]').forEach(b=>b.onclick=()=>{const c=JSON.parse(JSON.stringify(ms()[+b.dataset.mnc]));c.id='mn'+Date.now();c.name+=' (עותק)';ms().push(c);save(u.id);render();toast('שוכפל')});
  document.querySelectorAll('[data-mnd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mnd;open(`${head('מחיקת תפריט')}<p>למחוק את "${esc(ms()[i].name)}"?</p><button type="button" class="btn full" id="mdOk" style="background:#b3261e">מחיקה</button>`,sh=>{sh.querySelector('.x').onclick=close;$('mdOk').onclick=()=>{ms().splice(i,1);save(u.id);close();render();toast('נמחק')}})});}
@@ -981,7 +987,7 @@ function menuEdit(X,idx){const t=X.t,ms=X.ms;
  let pk=null,q='',sel=null,amt=100;/* pk = {m, line(-1 = שורה חדשה), opt(אינדקס של אפשרות מורכבת להוספת מזון), combo(שורה חדשה מורכבת)} */
  const optH=(m,li,oi,o)=>{if(isC(o)){const e=mOpt(o);return `<div class="mcombo">${oi?'<i class="or">או</i> ':''}<div class="row" style="gap:6px"><input class="in sm" data-cn="${m},${li},${oi}" value="${esc(o.n||'')}" placeholder="שם האפשרות" maxlength="40" aria-label="שם האפשרות"><span class="small mute"><span class="num">${n0(e.kcal)}</span> קק״ל</span><button type="button" class="mx" data-rmo="${m},${li},${oi}" aria-label="הסרת האפשרות">×</button></div>
    <div class="mline" style="padding:0">${o.it.map((i,ii)=>`<span class="mopt">${itTxt(i)}<button type="button" class="mx" data-rmi="${m},${li},${oi},${ii}" aria-label="הסרה">×</button></span>`).join('')}<button type="button" class="linkb small" data-ain="${m},${li},${oi}">+ מזון</button></div></div>`}
-  const f=foodById(o[0]),e=mOpt(o);return `<span class="mopt">${oi?'<i class="or">או</i>':''}<span>${esc(short(f.name))} · ${amtTxt(o[1],f.unit)} · <span class="num">${n0(e.kcal)}</span></span><button type="button" class="mx" data-rmo="${m},${li},${oi}" aria-label="הסרה">×</button></span>`};
+  const f=foodById(o[0]),e=mOpt(o);return `<span class="mopt">${oi?'<i class="or">או</i>':''}<span>${esc(dName(o[0]))} · ${amtTxt(o[1],f.unit)} · <span class="num">${n0(e.kcal)}</span></span><button type="button" class="mx" data-rmo="${m},${li},${oi}" aria-label="הסרה">×</button></span>`};
  const draw=sh=>{
   if(pk){const res=q.length>1&&FDB?searchDb(q).slice(0,15):[];const cat=q.length>1?CATS().filter(c=>c.fid&&!c.hide&&normH(c.n).includes(normH(q))).slice(0,4):[];
    sh.innerHTML=`${head(pk.opt!=null?'הוספת מזון לאפשרות':pk.line<0?(pk.combo?'אפשרות חדשה':'הוספת פריט'):'הוספת חלופה')}<input class="in" id="mq" placeholder="חיפוש מזון" value="${esc(q)}" autocomplete="off">
@@ -1009,7 +1015,7 @@ function menuEdit(X,idx){const t=X.t,ms=X.ms;
   <label class="f" for="mN">שם</label><input class="in" id="mN" value="${esc(M.name)}" maxlength="40">
   <div class="mtotW">${menuTot(M,t)}</div>
   ${MEALS.map(([m,l])=>`<div class="mmeal"><div class="row"><span class="mic m_${m}">${mealI(m)}</span><b>${mLabel(M,m,l)}</b><span class="sp"></span><button type="button" class="linkb small" data-ad="${m}">+ פריט</button><button type="button" class="linkb small" data-adc="${m}">+ אפשרות</button></div>
-   ${(M.meals[m]||[]).map((ln,li)=>`<div class="mline${ln.some(isC)?' mcol':''}">${ln.map((o,oi)=>optH(m,li,oi,o)).join('')}<span class="row" style="gap:10px"><button type="button" class="linkb small" data-alt="${m},${li}">+ חלופה</button>${ln.some(isC)?`<button type="button" class="linkb small" data-altc="${m},${li}">+ אפשרות</button>`:''}</span></div>`).join('')}
+   ${(M.meals[m]||[]).map((ln,li)=>`<div class="mline${ln.some(isC)?' mcol':''}">${mLab(M,m,li)}${ln.map((o,oi)=>optH(m,li,oi,o)).join('')}<span class="row" style="gap:10px"><button type="button" class="linkb small" data-alt="${m},${li}">+ חלופה</button>${ln.some(isC)?`<button type="button" class="linkb small" data-altc="${m},${li}">+ אפשרות</button>`:''}</span></div>`).join('')}
    <input class="in sm" data-mn="${m}" value="${esc(M.mn[m]||'')}" placeholder="הערה לארוחה (לא חובה)" maxlength="400" style="margin-top:8px" aria-label="הערה לארוחה">
    ${m==='s'?`<div class="row small" style="gap:8px;margin-top:6px"><label for="mFx">מכסה גמישה עד</label><input class="in num sm" id="mFx" inputmode="numeric" value="${M.flex||''}" style="max-width:90px" placeholder="—"><span class="mute">קק״ל (לא חובה)</span></div>`:''}</div>`).join('')}
   <p class="small mute">"+ פריט" = מזון אחד. "+ אפשרות" = ארוחה מכמה מזונות; המתאמן בוחר אפשרות אחת.</p>
@@ -1026,8 +1032,8 @@ function menuEdit(X,idx){const t=X.t,ms=X.ms;
   sh.querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>{const[m,li]=b.dataset.alt.split(',');pk={m,line:+li};draw(sh)});
   sh.querySelectorAll('[data-altc]').forEach(b=>b.onclick=()=>{const[m,li]=b.dataset.altc.split(',');pk={m,line:+li,combo:true};draw(sh)});
   sh.querySelectorAll('[data-ain]').forEach(b=>b.onclick=()=>{const[m,li,oi]=b.dataset.ain.split(',');pk={m,line:+li,opt:+oi};draw(sh)});
-  sh.querySelectorAll('[data-rmo]').forEach(b=>b.onclick=()=>{const[m,li,oi]=b.dataset.rmo.split(',');const L=M.meals[m];L[+li].splice(+oi,1);if(!L[+li].length)L.splice(+li,1);draw(sh)});
-  sh.querySelectorAll('[data-rmi]').forEach(b=>b.onclick=()=>{const[m,li,oi,ii]=b.dataset.rmi.split(',').map((x,k)=>k?+x:x);const L=M.meals[m],o=L[li][oi];o.it.splice(ii,1);if(!o.it.length){L[li].splice(oi,1);if(!L[li].length)L.splice(li,1)}draw(sh)});
+  sh.querySelectorAll('[data-rmo]').forEach(b=>b.onclick=()=>{const[m,li,oi]=b.dataset.rmo.split(',');const L=M.meals[m];L[+li].splice(+oi,1);if(!L[+li].length){L.splice(+li,1);labCut(M,m,+li)}draw(sh)});
+  sh.querySelectorAll('[data-rmi]').forEach(b=>b.onclick=()=>{const[m,li,oi,ii]=b.dataset.rmi.split(',').map((x,k)=>k?+x:x);const L=M.meals[m],o=L[li][oi];o.it.splice(ii,1);if(!o.it.length){L[li].splice(oi,1);if(!L[li].length){L.splice(li,1);labCut(M,m,li)}}draw(sh)});
   $('mSave').onclick=()=>{M.name=M.name.trim()||'תפריט';if(!MEALS.some(([m])=>(M.meals[m]||[]).length)){toast('התפריט ריק');return}M.at=new Date().toISOString().slice(0,10);
    MEALS.forEach(([m])=>{(M.meals[m]||[]).forEach(ln=>ln.forEach((o,k)=>{if(isC(o)&&!o.n)o.n='אפשרות '+(k+1)}));if(!M.mn[m])delete M.mn[m]});
    {const A=X.ms;if(idx>=0)A[idx]=M;else A.push(M)}X.save();close();render();toast('נשמר')};};
@@ -1061,9 +1067,9 @@ function menuView(i){const M=((S.guide[uid]||{}).menus||[])[i],t=tgt(uid);if(!M)
   <div class="mtotW">${menuTot(M,t,pick)}</div>${M.note?`<div class="note">${esc(M.note)}</div>`:''}
   ${MEALS.filter(([m])=>(M.meals[m]||[]).length).map(([m,l])=>`<div class="mmeal"><div class="row"><span class="mic m_${m}">${mealI(m)}</span><b>${mLabel(M,m,l)}</b><span class="sp"></span><button type="button" class="linkb small lgb" data-lg="${m}">${i3('logadd','lgi')}הוסף להיום</button></div>
    ${mn[m]?`<p class="small mute" style="margin:6px 0 0;padding-inline-start:50px">${esc(mn[m])}</p>`:''}
-   ${M.meals[m].map((ln,li)=>`<div class="mline${ln.some(isC)?' mcol':''}">${ln.map((o,oi)=>{const e=mOpt(o),on=(pick[m+li]||0)===oi,many=ln.length>1;
+   ${M.meals[m].map((ln,li)=>`<div class="mline${ln.some(isC)?' mcol':''}">${mLab(M,m,li)}${ln.map((o,oi)=>{const e=mOpt(o),on=(pick[m+li]||0)===oi,many=ln.length>1;
     if(isC(o))return `<button type="button" class="mopt mcomb ${many&&on?'on':''}" data-pk="${m},${li},${oi}" ${many?`aria-pressed="${on}"`:'disabled'}><span class="row" style="gap:8px;width:100%"><b>${esc(o.n||'')}</b><span class="sp"></span><span class="num">${n0(e.kcal)}</span></span><span class="small mute">${o.it.map(itTxt).join(' · ')}</span></button>`;
-    const f=foodById(o[0]);return `${oi?'<i class="or">או</i>':''}<button type="button" class="mopt ${many&&on?'on':''}" data-pk="${m},${li},${oi}" ${many?`aria-pressed="${on}"`:'disabled'}>${esc(short(f.name))} · ${amtTxt(o[1],f.unit)} · <span class="num">${n0(e.kcal)}</span></button>`}).join('')}</div>`).join('')}</div>`).join('')}
+    const f=foodById(o[0]);return `${oi?'<i class="or">או</i>':''}<button type="button" class="mopt ${many&&on?'on':''}" data-pk="${m},${li},${oi}" ${many?`aria-pressed="${on}"`:'disabled'}>${esc(dName(o[0]))} · ${amtTxt(o[1],f.unit)} · <span class="num">${n0(e.kcal)}</span></button>`}).join('')}</div>`).join('')}</div>`).join('')}
   <p class="small mute">${hasC?'בוחרים אפשרות אחת בכל ארוחה, והסכום למעלה מתעדכן. ':''}תפריט לדוגמה מהמאמן. אפשר להחליף מזונות בעלי ערכים דומים.</p>
   <p class="small mute">${esc(DISC)}</p>
   <button type="button" class="btn mint full" id="mkShop">רשימת קניות לפי התפריט</button>`;
@@ -1103,18 +1109,76 @@ function vMenus(v){
  const box=$('mtBox');if(mTab==='cat')return vCatCoach(box);if(mTab==='gl')return vGlCoach(box);
  const L=TPLS();
  box.innerHTML=`<p class="mute" style="margin-top:0">בונים תבנית פעם אחת ושולחים לכמה מתאמנים. בשליחה אפשר להתאים את הכמויות ליעד הקלורי של כל אחד.</p>
- <button type="button" class="btn mint full" id="tpNew">+ תבנית חדשה</button>
+ <button type="button" class="btn mint full" id="tpDay">הכן תפריט יומי</button>
+ <button type="button" class="btn ghost full" id="tpNew" style="margin-top:8px">+ תבנית חדשה</button>
  ${L.some(M=>M.from==='pdf2200')?'':`<button type="button" class="btn ghost full" id="tpPdf" style="margin-top:8px">ייבוא "תכנית תזונה 2200" מהקובץ</button>`}
  ${L.map((M,i)=>`<div class="card"><div class="row"><b>${esc(M.name)}</b><span class="sp"></span><button type="button" class="btn sm" data-tps="${i}">שליחה למתאמנים</button></div>${menuTot(M,null)}
   <p class="small mute" style="margin:4px 0 0">${MEALS.map(([m,l])=>(M.meals[m]||[]).length?l+' ('+(M.meals[m].some(ln=>ln.some(isC))?M.meals[m].reduce((a,ln)=>a+ln.length,0)+' אפשרויות':M.meals[m].length)+')':'').filter(Boolean).join(' · ')}${M.sent?` · נשלחה ל-<span class="num">${M.sent}</span>`:''}</p>
   <div class="row" style="gap:14px;margin-top:6px"><button type="button" class="linkb small" data-tpe="${i}">עריכה</button><button type="button" class="linkb small" data-tpc="${i}">שכפול</button><button type="button" class="linkb small" data-tpd="${i}" style="color:var(--red)">מחיקה</button></div></div>`).join('')||'<p class="mute" style="margin-top:14px">אין עדיין תבניות.</p>'}`;
  const X={get ms(){return TPLS()},t:null,save:saveTpl,send:'שמירת התבנית',tpl:true};
  $('tpNew').onclick=()=>menuEdit(X,-1);
+ $('tpDay').onclick=()=>dailyDlg({go:(M,K)=>menuEdit({get ms(){return TPLS()},t:{kcal:K},save:saveTpl,send:'שמירת התבנית',tpl:true,init:M},-1)});
  const tp=$('tpPdf');if(tp)tp.onclick=()=>{TPLS().push(JSON.parse(JSON.stringify(TPL2200)));saveTpl();render();toast('התבנית נוספה. אפשר לערוך ולשלוח')};
  v.querySelectorAll('[data-tpe]').forEach(b=>b.onclick=()=>menuEdit(X,+b.dataset.tpe));
  v.querySelectorAll('[data-tpc]').forEach(b=>b.onclick=()=>{const c=JSON.parse(JSON.stringify(L[+b.dataset.tpc]));c.id='mn'+Date.now();c.name+=' (עותק)';delete c.sent;delete c.from;L.push(c);saveTpl();render()});
  v.querySelectorAll('[data-tpd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.tpd;open(`${head('מחיקת תבנית')}<p>למחוק את "${esc(L[i].name)}"? תפריטים שכבר נשלחו למתאמנים יישארו אצלם.</p><button type="button" class="btn full" id="mdOk" style="background:#b3261e">מחיקה</button>`,sh=>{sh.querySelector('.x').onclick=close;$('mdOk').onclick=()=>{L.splice(i,1);saveTpl();close();render()}})});
  v.querySelectorAll('[data-tps]').forEach(b=>b.onclick=()=>tplSend(+b.dataset.tps));}
+/* ---- "הכן תפריט יומי": לפי קלוריות ואחוזי מאקרו; בכל ארוחה שורות חלבון/פחמימה/שומן/ירקות, ולכל שורה חלופות במשקל שווה ערך ---- */
+const DPOOL={
+ b:{p:['IL1561','IL494','IL8683','IL450','IL1360'],c:['IL8348','IL8880','IL8887','IL2566'],f:['IL3223','IL1898','IL4443'],v:['IL9704',150]},
+ l:{p:['IL805','IL1298','IL615','IL8186','IL944','IL1152'],c:['IL2721','IL9550','IL2773','IL8552','IL3654','IL3456','IL10127'],f:['IL1898','IL4443','IL3223'],v:['IL9704',250]},
+ d:{p:['IL494','IL1561','IL1360','IL532','IL805'],c:['IL8348','IL8880','IL8887','IL2566'],f:['IL3223','IL1898','IL4443'],v:['IL9704',200]},
+ s:{p:['IL9707','IL494'],c:['IL3201','IL2566'],f:['IL1823','IL1859'],v:null}};
+const DLAB={p:'חלבון',c:'פחמימה',f:'שומן',v:'ירקות'};
+const DSHARE={4:{b:.25,l:.35,d:.25,s:.15},3:{b:.3,l:.4,d:.3}};
+/* פותר קטן: x>=0 כך ש-A·x קרוב ל-b (ריבועים פחותים, מוציא משתנה שיוצא שלילי) */
+function dSolve(A,b){let act=A[0].map((_,j)=>j);for(let it=0;it<4;it++){const n=act.length;if(!n)return A[0].map(()=>0);
+  const N=act.map(i=>act.map(j=>A.reduce((a,r)=>a+r[i]*r[j],0))),y=act.map(i=>A.reduce((a,r,k)=>a+r[i]*b[k],0));
+  for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(N[k][i])>Math.abs(N[p][i]))p=k;[N[i],N[p]]=[N[p],N[i]];[y[i],y[p]]=[y[p],y[i]];const d=N[i][i]||1e-9;for(let k=0;k<n;k++)if(k!==i){const m=N[k][i]/d;for(let j=i;j<n;j++)N[k][j]-=m*N[i][j];y[k]-=m*y[i]}}
+  const x=act.map((_,i)=>y[i]/(N[i][i]||1e-9));const neg=x.findIndex(v=>v<0);if(neg<0){const out=A[0].map(()=>0);act.forEach((j,i)=>out[j]=x[i]);return out}act.splice(neg,1)}
+ return A[0].map(()=>0)}
+function genDaily(K,pc,nM){const g={p:K*pc.p/100/4,c:K*pc.c/100/4,f:K*pc.f/100/9},sh=DSHARE[nM]||DSHARE[4];
+ const M={id:'mn'+Date.now(),name:`תפריט יומי ${n0(K)} קק״ל`,note:'',meals:{b:[],l:[],d:[],s:[]},mn:{},lab:{}};
+ const F=id=>foodById(id),mac=(id,k)=>(F(id)[k]||0)/100,meta=[];
+ const mk=(P,k,want)=>P[k].map(id=>{const per=mac(id,k);if(!per)return null;const r=genRound(id,want/per);return r>0?[id,r]:null}).filter(Boolean);
+ Object.keys(sh).forEach(m=>{const P=DPOOL[m],s=sh[m],tg={p:g.p*s,c:g.c*s,f:g.f*s};
+  if(P.v)['p','c','f'].forEach(k=>tg[k]-=mac(P.v[0],k)*P.v[1]);
+  const L=['p','c','f'].map(k=>P[k][0]);
+  const A=['p','c','f'].map(k=>L.map(id=>mac(id,k))),x=dSolve(A,['p','c','f'].map(k=>Math.max(0,tg[k])));
+  const lines=[],labs=[];
+  ['p','c','f'].forEach((k,i)=>{const a=x[i],want=a*mac(L[i],k);if(a<3||want*(k==='f'?9:4)<35)return;const ln=mk(P,k,want);
+   if(ln.length){lines.push(ln);labs.push(DLAB[k]);meta.push({m,k,P,want,ln})}});
+  if(P.v){lines.push([[P.v[0],P.v[1]]]);labs.push(DLAB.v)}
+  M.meals[m]=lines;M.lab[m]=labs});
+ /* תיקון יומי: אחרי עיגול, מכוונים כל אב מזון לסכום היומי דרך השורות שלו */
+ for(let it=0;it<3;it++)['f','c','p'].forEach(k=>{const tot=menuSum(M),rows=meta.filter(r=>r.k===k);const S0=rows.reduce((a,r)=>a+r.ln[0][1]*mac(r.ln[0][0],k),0);if(!S0)return;
+  const rr=Math.min(1.6,Math.max(0.6,1+(g[k]-tot[k])/S0));rows.forEach(r=>{r.want*=rr;const n=mk(r.P,k,r.want);if(n.length){r.ln.splice(0,r.ln.length,...n)}})});
+ {/* אם השומן מהחלבון דחף את הקלוריות מעל/מתחת ליעד, הפחמימה סוגרת את הפער (היעד הקלורי קודם) */
+  const tot=menuSum(M),gap=K-tot.kcal,rows=meta.filter(r=>r.k==='c'),S0=rows.reduce((a,r)=>a+r.ln[0][1]*mac(r.ln[0][0],'c'),0);
+  if(S0&&Math.abs(gap)>K*0.02){const rr=Math.min(1.3,Math.max(0.7,1+gap/4/S0));rows.forEach(r=>{r.want*=rr;const n=mk(r.P,'c',r.want);if(n.length)r.ln.splice(0,r.ln.length,...n)})}}
+ M.note=`בכל שורה בוחרים אפשרות אחת. המשקלים של החלופות מחושבים לאותה כמות חלבון, פחמימה או שומן כמו האפשרות הראשונה, ולכן הקלוריות שלהן קצת שונות (רשומות ליד כל אחת). ירקות אפשר להוסיף בחופשיות. יעד: ${n0(K)} קק״ל, חלבון ${pc.p}% · פחמימות ${pc.c}% · שומן ${pc.f}%.`;
+ M.target={kcal:K,p:pc.p,c:pc.c,f:pc.f};return M}
+/* דיאלוג: יעד קלורי + אחוזים. o = {kcal, pc, title, go(M,K), alt:{label,fn}} */
+function dailyDlg(o){let K=o.kcal||'',pc=Object.assign({p:30,c:40,f:30},o.pc||{}),nM=4;
+ const draw=sh=>{const s=(+pc.p||0)+(+pc.c||0)+(+pc.f||0),ok=K>=800&&K<=6000&&Math.abs(s-100)<=1;
+  const gr=k=>K?Math.round(K*(+pc[k]||0)/100/(k==='f'?9:4)):'—';
+  sh.innerHTML=`${head('הכן תפריט יומי')}<p class="small mute" style="margin-top:0">${esc(o.title||'')}בכל ארוחה: חלבון, פחמימה ושומן, ולכל אחד כמה חלופות (למשל עוף, סלמון או בקר), כל אחת במשקל משלה.</p>
+  <label class="f" for="dK">יעד קלורי יומי (קק״ל)</label><input class="in num" id="dK" inputmode="numeric" value="${K}">
+  <div class="grid3">${[['p','חלבון'],['c','פחמימות'],['f','שומן']].map(([k,l])=>`<div><label class="f" for="dP${k}">${l} (%)</label><input class="in num" id="dP${k}" inputmode="decimal" value="${pc[k]}"><p class="small mute" style="margin:2px 0 0"><span class="num">${gr(k)}</span> ג׳</p></div>`).join('')}</div>
+  <p class="small" style="margin:6px 0 0;color:${Math.abs(s-100)<=1?'var(--mute)':'var(--orange)'}">סך הכול <span class="num">${s}</span>%${Math.abs(s-100)<=1?'':' · צריך להגיע ל-100%'}</p>
+  <p style="margin:12px 0 6px">מספר ארוחות</p><div class="row" style="gap:8px">${[4,3].map(n=>`<button type="button" class="hchip" data-nm="${n}" aria-pressed="${n===nM}">${n===4?'4 (בוקר, צהריים, ערב, ביניים)':'3 (בלי ביניים)'}</button>`).join('')}</div>
+  <button type="button" class="btn mint full" id="dGo" style="margin-top:14px" ${ok?'':'disabled'}>הכן תפריט יומי</button>
+  ${o.alt?`<button type="button" class="linkb small" id="dAlt" style="margin-top:10px">${esc(o.alt.label)}</button>`:''}
+  <p class="small mute">המערכת לא משנה את היעד של המתאמן. התפריט נפתח לעריכה לפני שמירה.</p>`;
+  sh.querySelector('.x').onclick=close;
+  const keep=(id,fn)=>{const e=$(id);e.oninput=()=>{fn(e.value);const p=e.selectionStart;draw(sh);const n=$(id);n.focus();try{n.setSelectionRange(p,p)}catch(_){}}};
+  keep('dK',v=>K=parseInt(v)||'');['p','c','f'].forEach(k=>keep('dP'+k,v=>pc[k]=v===''?'':+v));
+  sh.querySelectorAll('[data-nm]').forEach(b=>b.onclick=()=>{nM=+b.dataset.nm;draw(sh)});
+  const al=$('dAlt');if(al)al.onclick=()=>{close();o.alt.fn()};
+  $('dGo').onclick=()=>{const b=$('dGo');const run=()=>{const M=genDaily(K,{p:+pc.p,c:+pc.c,f:+pc.f},nM);close();setTimeout(()=>o.go(M,K),250)};
+   if(FDB)return run();loadDb();b.disabled=true;b.textContent='טוען את מאגר המזון…';let n=0;const iv=setInterval(()=>{if(FDB||++n>60){clearInterval(iv);if(FDB)run();else{b.disabled=false;b.textContent='הכן תפריט יומי';toast('המאגר לא נטען. נסה שוב')}}},250)}};
+ open('<div></div>',sh=>draw(sh))}
+const pctOf=t=>{if(!t||!t.kcal||t.p==null||t.c==null||t.f==null)return null;return{p:Math.round(t.p*4/t.kcal*100),c:Math.round(t.c*4/t.kcal*100),f:Math.round(t.f*9/t.kcal*100)}};
 /* ---- יצירת תפריט אוטומטית: תבנית 2200 (או העותק של המאמן) מותאמת לתקציב ולחלוקת אבות המזון ---- */
 function genBase(){const own=TPLS().find(x=>x.from==='pdf2200');return JSON.parse(JSON.stringify(own||TPL2200))}
 const mClass=f=>{const k=f.kcal||0;if(k<45)return 'v';const P=(f.p||0)*4,C=(f.c||0)*4,F=(f.f||0)*9;return P>=C&&P>=F?'p':C>=F?'c':'f'};
